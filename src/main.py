@@ -108,7 +108,7 @@ if __name__ == "__main__":
   reps = 10
 
   # Spatial mesh sizes (change as you wish)
-  nx = 50 #[2**x for x in range(4, 7)]
+  nx = [2**x for x in range(4, 7)]  # n1 = 16, 32, 64 (or a single int, e.g. 50)
   ny = nx
 
   # SELECT EXAMPLE

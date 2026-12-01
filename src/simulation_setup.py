@@ -31,9 +31,13 @@ def run_solver(
   atol: float,
   reps: int = 10,
   **kwargs
-) -> Tuple[np.ndarray, float]:
+) -> Tuple[np.ndarray, float, float]:
   """
   Runs the chosen iterative solver over the time steps for reps repetitions.
+
+  Returns:
+    Tuple[np.ndarray, float, float]: Approximate solution at the final time,
+    average iterations per time step and average CPU time per time step (s).
   """
   # Initialize the solution
   u_curr = ex.u0.copy()

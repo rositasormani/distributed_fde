@@ -1,6 +1,8 @@
 ## Algebra preconditionings for 2D Riesz distributed-order space-fractional diffusion equations on convex domains
 
-This repository contains the Python implementation for benchmarking Strang circulant and Tau preconditioners applied to Krylov subspace solvers (CG and GMRES) for solving 2D time-dependent Riesz distributed-order space-fractional diffusion equations on convex domains. 
+**In short:** fractional diffusion models lead to large, dense linear systems that must be solved at every time step. This project compares two ways of speeding up their iterative solution (Strang circulant and Tau preconditioners), measuring iterations, CPU time and accuracy. With the Tau preconditioner the number of iterations stays almost constant as the grid is refined, while with the Strang preconditioner it keeps growing. The code is a Python port of the MATLAB experiments of a published paper and reproduces its results (see [Reproducibility](#reproducibility)).
+
+This repository contains the Python implementation for benchmarking Strang circulant and Tau preconditioners applied to Krylov subspace solvers (CG and GMRES) for solving 2D time-dependent Riesz distributed-order space-fractional diffusion equations on convex domains.
 
 This implementation replicates and validates the numerical experiments presented in:
 > **Algebra preconditionings for 2D Riesz distributed-order space-fractional diffusion equations on convex domains**  
@@ -12,7 +14,11 @@ The repository includes three numerical test cases corresponding to Section 5 of
 
 ## Installation & Requirements
 
-Requires Python 3.8+ and standard scientific packages as specified in `requirements.txt`.
+Requires Python 3.10+ and the scientific packages listed in `requirements.txt` (tested with Python 3.14):
+
+```bash
+pip install -r requirements.txt
+```
 
 ## Usage
 
@@ -32,8 +38,10 @@ ex = Example1(nx, ny, time_steps, final_time, quadrature_points)
 # ex = Example3(nx, ny, time_steps, final_time, quadrature_points, eta=eta)
 ```
 
+The spatial grid sizes are set in `main.py` (`nx = [2**x for x in range(4, 7)]`, i.e. n1 = n2 = 16, 32, 64); a single integer also works.
+
 ### Sample output
-The benchmark script prints tabular outputs for iteration counts, CPU execution times and relative 2-norm errors, followed by a 3D visualization:
+With the default settings, Example 1 prints tabular outputs for iteration counts, CPU execution times and relative 2-norm errors, followed by a 3D visualization (CPU times depend on the machine):
 
 ```text
 === Iteration counts: ===
@@ -58,6 +66,19 @@ The benchmark script prints tabular outputs for iteration counts, CPU execution 
 (64, 64)  0.002404
 ```
 
+## Reproducibility
+
+Average number of PCG iterations per time step for Example 1 (tolerance $10^{-8}$, $l = 5$, $\Delta t = 0.1$), compared with Table 1 of the reference paper:
+
+| n1 = n2 | Strang (paper) | Strang (this code) | Tau (paper) | Tau (this code) |
+|--------:|---------------:|-------------------:|------------:|----------------:|
+| 16      | 8.00           | 8.0                | 5.00        | 5.0             |
+| 32      | 9.70           | 9.7                | 5.00        | 5.0             |
+| 64      | 12.10          | 12.1               | 6.00        | 5.0             |
+| 128     | 14.90          | 14.9               | 6.00        | 5.9             |
+
+The Strang iteration counts match the paper exactly. The Tau counts agree within one iteration: at n = 64 this code needs 5 iterations at every time step, while the paper reports 6. The cause has not been investigated yet; a possible one is the different stopping criteria of SciPy's `cg` and MATLAB's `pcg`. CPU times are not compared, since they depend on hardware and language.
+
 ## Repository structure
 
 ```text
@@ -68,6 +89,8 @@ The benchmark script prints tabular outputs for iteration counts, CPU execution 
 |    ├── main.py                # Entry point
 |    ├── simulation_setup.py    # Iterative solver wrapper and 3D plotting
 |    └── examples_setup.py      # Core math operators and example definitions
+├── requirements.txt            # Tested package versions
+├── LICENSE                     # MIT License
 └── README.md                   # Project documentation
 
 
@@ -92,7 +115,7 @@ The benchmark script prints tabular outputs for iteration counts, CPU execution 
 * `Example1`, `Example2`, `Example3`: Concrete implementations of numerical tests.
 
 ## License and citation
-This project is open-source and released under the MIT License.
+This project is open-source and released under the MIT License (see `LICENSE`).
 
 For questions, bug reports, or research collaboration: rositaluisa.sormani@uninsubria.it
 
